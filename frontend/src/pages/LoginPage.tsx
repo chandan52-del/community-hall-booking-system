@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Shield, User, Lock, Mail, Eye, EyeOff, ArrowRight } from 'lucide-react';
-import { useAuth, DEMO_ACCOUNTS } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/AuthContext';
 import { Logo } from '../components/ui';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -9,20 +9,13 @@ export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [role, setRole] = useState<'customer' | 'admin'>('customer');
-  const [email, setEmail] = useState<string>(DEMO_ACCOUNTS.customer.email);
-  const [password, setPassword] = useState<string>(DEMO_ACCOUNTS.customer.password);
+  const [email, setEmail] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const handleRoleSwitch = (selectedRole: 'customer' | 'admin') => {
     setRole(selectedRole);
-    if (selectedRole === 'admin') {
-      setEmail(DEMO_ACCOUNTS.admin.email);
-      setPassword(DEMO_ACCOUNTS.admin.password);
-    } else {
-      setEmail(DEMO_ACCOUNTS.customer.email);
-      setPassword(DEMO_ACCOUNTS.customer.password);
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

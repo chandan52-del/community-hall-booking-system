@@ -2,28 +2,10 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { DemoUser, UserRole } from '../types/booking';
 import { authApi, TOKEN_KEY } from '../services/api';
 
-export const DEMO_ACCOUNTS: Record<UserRole, DemoUser & { password: string }> = {
-  customer: {
-    name: 'Rohit Shenoy',
-    email: 'rohit.shenoy@example.com',
-    phone: '+91 98450 12345',
-    role: 'customer',
-    password: 'Customer@2026',
-  },
-  admin: {
-    name: 'Hall Administrator',
-    email: 'admin@sabhahalls.in',
-    phone: '+91 80 4920 1800',
-    role: 'admin',
-    password: 'AdminPass@2026',
-  },
-};
-
 interface AuthContextValue {
   user: DemoUser | null;
   token: string | null;
   isLoading: boolean;
-  signIn: (role: UserRole, override?: Partial<DemoUser>) => Promise<DemoUser>;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   register: (data: { email: string; password: string; name: string; phone: string; organization?: string }) => Promise<{ success: boolean; error?: string }>;
   signOut: () => void;
@@ -123,36 +105,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const signIn: AuthContextValue['signIn'] = async (role, override) => {
-    const account = DEMO_ACCOUNTS[role];
-    const emailToUse = override?.email || account.email;
-    const passwordToUse = account.password;
-
-    // Try real API login first
-    try {
-      const res = await authApi.login(emailToUse, passwordToUse);
-      if (res.data?.token) {
-        setToken(res.data.token);
-        const u: DemoUser = {
-          name: res.data.user.name,
-          email: res.data.user.email,
-          phone: res.data.user.phone,
-          role,
-        };
-        setUser(u);
-        return u;
-      }
-    } catch {
-      // Backend not running or demo password override -> fallback cleanly
-    }
-
-    const { password: _pw, ...base } = account;
-    void _pw;
-    const next: DemoUser = { ...base, ...override, role };
-    setUser(next);
-    return next;
-  };
-
   const signOut = () => {
     setUser(null);
     setToken(null);
@@ -174,7 +126,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         token,
         isLoading,
-        signIn,
         login,
         register,
         signOut,

@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../database/client.js';
 import { sendSuccess } from '../utils/response.js';
+import { AuthenticatedRequest } from '../middleware/auth.js';
 
 export const getAdminStats = async (_req: Request, res: Response): Promise<void> => {
   // Run aggregate queries concurrently
@@ -79,8 +80,9 @@ export const getAdminStats = async (_req: Request, res: Response): Promise<void>
   sendSuccess(res, stats);
 };
 
-export const getCalendarFeed = async (req: Request, res: Response): Promise<void> => {
+export const getCalendarFeed = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   const { hallId, month, year } = req.query;
+  const isAdmin = req.user?.role === 'ADMIN';
 
   const bookingWhere: Prisma.BookingWhereInput = {
     status: { in: ['APPROVED', 'PENDING'] },
@@ -124,12 +126,12 @@ export const getCalendarFeed = async (req: Request, res: Response): Promise<void
       type: 'BOOKING' as const,
       hallId: b.hallId,
       hallName: b.hall.name,
-      title: `${b.eventType} - ${b.contactName}`,
+      title: isAdmin ? `${b.eventType} - ${b.contactName}` : 'Reserved',
       date: b.eventDate,
       startTime: b.startTime,
       endTime: b.endTime,
       status: b.status,
-      guestsCount: b.guestsCount,
+      ...(isAdmin ? { guestsCount: b.guestsCount } : {}),
     })),
     ...maintenances.map((m) => ({
       id: m.id,
