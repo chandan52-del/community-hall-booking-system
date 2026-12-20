@@ -248,16 +248,22 @@ export const HallDetailPage: React.FC = () => {
             <div className="card p-7 sticky top-28 shadow-[var(--shadow-lift)] space-y-6">
               <div>
                 <span className="text-xs uppercase tracking-wider text-stone font-semibold">Tariff Schedule</span>
-                <div className="flex items-baseline gap-1 mt-1">
-                  <span className="text-3xl font-serif text-forest">
-                    {formatINR(hall.pricing.baseRatePerDay)}
-                  </span>
-                  <span className="text-sm text-stone">/ day</span>
-                </div>
-                {hall.pricing.hourlyRate && (
-                  <p className="text-xs text-moss font-medium mt-1">
-                    + {formatINR(hall.pricing.hourlyRate)}/hr additional slot
-                  </p>
+                {hall.pricing.baseRatePerDay > 0 ? (
+                  <>
+                    <div className="flex items-baseline gap-1 mt-1">
+                      <span className="text-3xl font-serif text-forest">
+                        {formatINR(hall.pricing.baseRatePerDay)}
+                      </span>
+                      <span className="text-sm text-stone">/ day</span>
+                    </div>
+                    {hall.pricing.hourlyRate && (
+                      <p className="text-xs text-moss font-medium mt-1">
+                        + {formatINR(hall.pricing.hourlyRate)}/hr additional slot
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-sm font-medium text-stone mt-1">Tariff pending administrator verification</p>
                 )}
               </div>
 
@@ -273,6 +279,12 @@ export const HallDetailPage: React.FC = () => {
               </div>
 
               {/* Instant Booking Request Form */}
+              {!hall.isActive ? (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
+                  <p className="font-semibold">Venue Pending Verification</p>
+                  <p className="mt-1">This venue is currently inactive and cannot accept online booking requests until verified by an administrator.</p>
+                </div>
+              ) : (
               <form onSubmit={handleBookingSubmit} className="space-y-4 pt-4 border-t border-line">
                 <div>
                   <label htmlFor="b-date" className="label">Event Date</label>
@@ -336,6 +348,7 @@ export const HallDetailPage: React.FC = () => {
                   <span>Request Booking</span>
                 </button>
               </form>
+              )}
 
               <div className="p-4 rounded-xl bg-ivory border border-line text-xs text-stone space-y-1.5">
                 <p className="flex items-center gap-1.5 text-forest font-medium">

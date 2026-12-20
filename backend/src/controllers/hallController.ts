@@ -211,6 +211,18 @@ export const checkHallAvailability = async (req: Request, res: Response): Promis
       return;
     }
 
+    if (!hall.isActive) {
+      sendSuccess(res, {
+        hallId: id,
+        date,
+        ...(startTime && endTime ? { startTime, endTime } : {}),
+        isAvailable: false,
+        reason: 'HALL_INACTIVE',
+        bookedSlots: [],
+      });
+      return;
+    }
+
     // 1. Check Maintenance Blackout (Scheduled or In-Progress)
     const activeMaintenance = await prisma.maintenanceSchedule.findFirst({
       where: {
