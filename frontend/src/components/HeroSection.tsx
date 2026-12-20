@@ -1,8 +1,9 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, CalendarDays, MapPin, Search, Sparkles, Users, Move3d } from 'lucide-react';
 import { AREAS, EVENT_CATEGORIES } from '../data/hallsData';
+import { useData } from '../contexts/DataContext';
 import { todayIST } from '../lib/utils';
 
 // The 3D scene (and the whole three.js library) is downloaded as a separate chunk,
@@ -74,7 +75,26 @@ export const SearchPanel: React.FC<{ compact?: boolean }> = ({ compact }) => {
   );
 };
 
-export const HeroSection: React.FC = () => (
+export const HeroSection: React.FC = () => {
+  const { halls } = useData();
+
+  const stats = useMemo(() => {
+    const uniqueHalls = Array.from(new Map(halls.map((h) => [h.id, h])).values());
+    const totalVenues = uniqueHalls.length;
+    const uniqueNeighbourhoods = new Set(
+      uniqueHalls.map((h) => h.location?.area?.trim()).filter((area): area is string => Boolean(area)),
+    ).size;
+    const activeVenues = uniqueHalls.filter((h) => h.isActive).length;
+
+    const fmt = (n: number) => (totalVenues === 0 ? '—' : String(n));
+    return [
+      [fmt(totalVenues), 'Curated venues'],
+      [fmt(uniqueNeighbourhoods), 'Neighbourhoods'],
+      [fmt(activeVenues), 'Bookable online'],
+    ] as const;
+  }, [halls]);
+
+  return (
   <section className="relative overflow-hidden pb-16 pt-10 md:pb-24 md:pt-14">
     <div className="container-page">
       <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
@@ -89,7 +109,7 @@ export const HeroSection: React.FC = () => (
             transition={{ duration: 0.8, delay: 0.08, ease }}
             className="mt-6 text-[2.75rem] leading-[1.05] sm:text-6xl xl:text-[4.6rem]"
           >
-            Find the perfect space for your <em className="font-medium text-forest">special moments.</em>
+            Find the Perfect Space for <em className="font-medium text-forest">Every Celebration.</em>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -101,17 +121,13 @@ export const HeroSection: React.FC = () => (
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.24, ease }} className="mt-9 flex flex-wrap gap-3">
             <Link to="/halls" className="btn btn-primary">
-              Explore venues <ArrowRight className="h-4 w-4" />
+              Explore Venues <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link to="/#how-it-works" className="btn btn-outline">Discover how it works</Link>
+            <Link to="/#how-it-works" className="btn btn-outline">Discover How It Works</Link>
           </motion.div>
 
           <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.5 }} className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-line pt-6">
-            {[
-              ['5', 'Curated venues'],
-              ['5', 'Neighbourhoods'],
-              ['24h', 'Typical review time'],
-            ].map(([v, l]) => (
+            {stats.map(([v, l]) => (
               <div key={l}>
                 <dt className="sr-only">{l}</dt>
                 <dd className="font-serif text-3xl text-forest">{v}</dd>
@@ -144,4 +160,5 @@ export const HeroSection: React.FC = () => (
       </motion.div>
     </div>
   </section>
-);
+  );
+};

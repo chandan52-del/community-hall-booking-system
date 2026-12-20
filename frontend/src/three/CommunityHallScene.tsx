@@ -1,8 +1,8 @@
-import React, { Component, Suspense, useEffect, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { AdaptiveDpr, OrbitControls } from '@react-three/drei';
+import React, { Component, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { CommunityHallModel } from './CommunityHallModel';
+
+const SPLINE_SCENE_URL = 'https://prod.spline.design/aVlyvDk9mduKL6rk/scene.splinecode';
+const SPLINE_VIEWER_SCRIPT = 'https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js';
 
 export const HERO_FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1600&q=80';
@@ -34,70 +34,90 @@ const supportsWebGL = () => {
 
 /**
  * CommunityHallScene
- * Performance decisions:
- *  - The scene stops rendering ("frameloop: never") when scrolled out of view.
- *  - AdaptiveDpr lowers resolution automatically on slower GPUs.
- *  - Zoom is disabled so the page scroll is never hijacked; users can still drag to orbit.
- *  - Auto-rotation is turned off for visitors who prefer reduced motion.
+ * Renders the interactive Sabhā Halls Spline 3D pavilion with:
+ *  - Lazy script loading only when scrolled into view and WebGL is available.
+ *  - Automatic fallback to HERO_FALLBACK_IMAGE if WebGL is unavailable, reduced motion is preferred, or loading fails.
  */
 export const CommunityHallScene: React.FC = () => {
   const [webgl] = useState(supportsWebGL);
-  const [inView, setInView] = useState(true);
+  const [inView, setInView] = useState(false);
+  const [viewerReady, setViewerReady] = useState(() =>
+    typeof window !== 'undefined' && !!window.customElements?.get('spline-viewer'),
+  );
+  const [sceneLoaded, setSceneLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
+  const viewerRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (!wrapper.current) return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.05 });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setInView(true);
+      },
+      { threshold: 0.05 },
+    );
     io.observe(wrapper.current);
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!webgl || reduceMotion || !inView || failed) return;
+    if (window.customElements?.get('spline-viewer')) {
+      setViewerReady(true);
+      return;
+    }
+
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${SPLINE_VIEWER_SCRIPT}"]`);
+    if (existing) {
+      const onLoad = () => setViewerReady(true);
+      const onError = () => setFailed(true);
+      existing.addEventListener('load', onLoad);
+      existing.addEventListener('error', onError);
+      return () => {
+        existing.removeEventListener('load', onLoad);
+        existing.removeEventListener('error', onError);
+      };
+    }
+
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = SPLINE_VIEWER_SCRIPT;
+    script.async = true;
+    script.onload = () => setViewerReady(true);
+    script.onerror = () => setFailed(true);
+    document.head.appendChild(script);
+  }, [webgl, reduceMotion, inView, failed]);
+
+  useEffect(() => {
+    const el = viewerRef.current;
+    if (!el || !viewerReady) return;
+    const handleLoad = () => setSceneLoaded(true);
+    const handleError = () => setFailed(true);
+    el.addEventListener('load', handleLoad);
+    el.addEventListener('error', handleError);
+    return () => {
+      el.removeEventListener('load', handleLoad);
+      el.removeEventListener('error', handleError);
+    };
+  }, [viewerReady]);
+
+  const showFallbackOnly = !webgl || reduceMotion || failed;
+
   return (
-    <div ref={wrapper} className="relative h-full w-full bg-gradient-to-b from-[#EAE5D9] via-[#F1EDE3] to-[#E3DFD2]">
-      {!webgl ? (
-        <ImageFallback />
-      ) : (
+    <div ref={wrapper} className="relative h-full w-full overflow-hidden bg-gradient-to-b from-[#EAE5D9] via-[#F1EDE3] to-[#E3DFD2]">
+      {!sceneLoaded && <ImageFallback />}
+      {!showFallbackOnly && viewerReady && (
         <SceneErrorBoundary>
-          <Canvas
-            shadows
-            dpr={[1, 1.75]}
-            frameloop={inView ? 'always' : 'never'}
-            camera={{ position: [15, 7.5, 17], fov: 34, near: 0.5, far: 120 }}
-            gl={{ antialias: true, powerPreference: 'high-performance' }}
-            aria-label="Interactive 3D model of a modern community hall"
-          >
-            <fog attach="fog" args={['#EEEAE0', 30, 70]} />
-            {/* Daylight: soft sky fill + one warm sun casting shadows */}
-            <hemisphereLight args={['#F7F3EA', '#8E9C7E', 1.1]} />
-            <directionalLight
-              position={[14, 18, 10]}
-              intensity={2.4}
-              color="#FFF2DC"
-              castShadow
-              shadow-mapSize={[2048, 2048]}
-              shadow-bias={-0.0004}
-              shadow-camera-left={-18}
-              shadow-camera-right={18}
-              shadow-camera-top={18}
-              shadow-camera-bottom={-18}
-            />
-            <Suspense fallback={null}>
-              <CommunityHallModel />
-            </Suspense>
-            <OrbitControls
-              target={[0, 1.8, 0]}
-              enableZoom={false}
-              enablePan={false}
-              enableDamping
-              dampingFactor={0.06}
-              minPolarAngle={0.95}
-              maxPolarAngle={1.32}
-              autoRotate={!reduceMotion}
-              autoRotateSpeed={0.35}
-            />
-            <AdaptiveDpr pixelated={false} />
-          </Canvas>
+          {React.createElement('spline-viewer', {
+            ref: viewerRef,
+            url: SPLINE_SCENE_URL,
+            'loading-anim-type': 'none',
+            'events-target': 'local',
+            'aria-label': 'Interactive 3D architectural model of the Sabhā Halls pavilion',
+            className: `absolute inset-0 block h-full w-full transition-opacity duration-700 ${sceneLoaded ? 'opacity-100' : 'opacity-0'}`,
+          })}
         </SceneErrorBoundary>
       )}
     </div>

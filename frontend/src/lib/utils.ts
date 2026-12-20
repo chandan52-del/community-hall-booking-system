@@ -84,3 +84,36 @@ export const maintenanceOn = (hallId: string, date: string, maintenance: Mainten
   );
 
 export const cn = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(' ');
+
+interface MapLocationInput {
+  name: string;
+  location: {
+    address?: string;
+    area?: string;
+    city?: string;
+    pincode?: string;
+    coordinates?: { lat?: number; lng?: number } | null;
+  };
+}
+
+const buildMapQuery = ({ name, location }: MapLocationInput): string => {
+  const coords = location.coordinates;
+  if (coords && typeof coords.lat === 'number' && typeof coords.lng === 'number' && (coords.lat !== 0 || coords.lng !== 0)) {
+    return `${coords.lat},${coords.lng}`;
+  }
+  const parts: string[] = [name.trim()];
+  const addr = location.address?.trim();
+  const area = location.area?.trim();
+  const city = location.city?.trim() || 'Bengaluru';
+
+  if (addr) parts.push(addr);
+  if (area && (!addr || !addr.toLowerCase().includes(area.toLowerCase()))) parts.push(area);
+  if (!addr?.toLowerCase().includes(city.toLowerCase())) parts.push(city);
+  return parts.filter(Boolean).join(', ');
+};
+
+export const getGoogleMapsUrl = (hall: MapLocationInput): string =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(buildMapQuery(hall))}`;
+
+export const getGoogleMapsDirectionsUrl = (hall: MapLocationInput): string =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(buildMapQuery(hall))}`;

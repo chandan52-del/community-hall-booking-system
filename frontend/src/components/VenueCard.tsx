@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, MapPin, Users } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, MapPin, Users } from 'lucide-react';
 import type { Hall } from '../types/hall';
-import { cn, formatINR } from '../lib/utils';
+import { cn, formatINR, getGoogleMapsUrl } from '../lib/utils';
 
 interface VenueCardProps {
   hall: Hall;
@@ -68,6 +68,21 @@ export const VenueCard: React.FC<VenueCardProps> = ({ hall, size = 'default', av
           {hall.capacity.seated > 0 ? `Up to ${hall.capacity.seated.toLocaleString('en-IN')} seated` : 'Capacity pending'}
         </span>
         <span className="text-stone">{hall.amenities.slice(0, 3).map((a) => a.name).join(' · ')}</span>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-stone">
+        <span className="inline-flex items-center gap-1.5 min-w-0">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-moss" />
+          <span className="truncate">{hall.location.address || `${hall.location.area}, ${hall.location.city}`}</span>
+        </span>
+        <a
+          href={getGoogleMapsUrl(hall)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex shrink-0 items-center gap-1 font-medium text-forest underline decoration-forest/40 underline-offset-4 hover:decoration-forest"
+        >
+          View on Google Maps <ExternalLink className="h-3 w-3" />
+        </a>
       </div>
 
       {hall.images.primary.startsWith('/images/halls/') && (

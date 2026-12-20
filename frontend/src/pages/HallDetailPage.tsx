@@ -8,7 +8,7 @@ import {
 import { useData } from '../contexts/DataContext';
 import { DemoNotice } from '../components/ui';
 import { VenueCard } from '../components/VenueCard';
-import { formatINR, todayIST, maintenanceOn, formatDate } from '../lib/utils';
+import { formatINR, todayIST, maintenanceOn, formatDate, getGoogleMapsUrl, getGoogleMapsDirectionsUrl } from '../lib/utils';
 import toast, { Toaster } from 'react-hot-toast';
 
 export const HallDetailPage: React.FC = () => {
@@ -117,6 +117,28 @@ export const HallDetailPage: React.FC = () => {
             <p className="text-stone text-sm sm:text-base mt-2 flex items-center gap-1.5">
               <span>{hall.location.address}{hall.location.pincode ? `, Pincode: ${hall.location.pincode}` : ''}</span>
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <a
+                href={getGoogleMapsUrl(hall)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-medium text-forest transition-colors hover:border-forest hover:bg-forest/5"
+              >
+                <MapPin className="h-3.5 w-3.5 text-moss" />
+                View on Google Maps
+              </a>
+              <a
+                href={getGoogleMapsDirectionsUrl(hall)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-forest hover:text-forest"
+              >
+                Get Directions
+              </a>
+              {!hall.isActive && !hall.location.coordinates && (
+                <span className="text-xs text-stone">Approximate area search — exact pin pending verification</span>
+              )}
+            </div>
           </div>
 
           <Link
