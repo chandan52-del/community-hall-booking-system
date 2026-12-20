@@ -1,11 +1,14 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { DataProvider } from './contexts/DataContext';
-import { AuthProvider } from './contexts/AuthContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { PublicLayout } from './layouts/PublicLayout';
 import { PageLoader } from './components/ui';
 
+const WELCOME_SESSION_KEY = 'sabha_welcome_entered';
+
 // Lazy-load page components for optimized bundle performance and code-splitting
+const WelcomePage = lazy(() => import('./pages/WelcomePage'));
 const HomePage = lazy(() => import('./pages/HomePage'));
 const ExploreHallsPage = lazy(() => import('./pages/ExploreHallsPage'));
 const HallDetailPage = lazy(() => import('./pages/HallDetailPage'));
@@ -15,6 +18,22 @@ const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 
+const HomeEntryGate: React.FC = () => {
+  const { user } = useAuth();
+  const location = useLocation();
+  let hasEntered = false;
+  try {
+    hasEntered = sessionStorage.getItem(WELCOME_SESSION_KEY) === 'true';
+  } catch {
+    hasEntered = true;
+  }
+
+  if (!user && !location.hash && !hasEntered) {
+    return <Navigate to="/welcome" replace />;
+  }
+  return <HomePage />;
+};
+
 export const App: React.FC = () => {
   return (
     <AuthProvider>
@@ -22,9 +41,12 @@ export const App: React.FC = () => {
         <BrowserRouter>
           <Suspense fallback={<PageLoader />}>
             <Routes>
+              {/* Dedicated 3D Welcome Experience */}
+              <Route path="/welcome" element={<WelcomePage />} />
+
               {/* Public Application Layout & Routes */}
               <Route element={<PublicLayout />}>
-                <Route path="/" element={<HomePage />} />
+                <Route path="/" element={<HomeEntryGate />} />
                 <Route path="/halls" element={<ExploreHallsPage />} />
                 <Route path="/halls/:id" element={<HallDetailPage />} />
                 <Route path="/calendar" element={<CalendarPage />} />
