@@ -41,7 +41,6 @@ const ExploreInner: React.FC = () => {
     const guestCount = Number(guests) || 0;
     const q = query.trim().toLowerCase();
     const list = halls.filter((h) => {
-      if (!h.isActive) return false;
       if (q && !`${h.name} ${h.location.area} ${h.tagline}`.toLowerCase().includes(q)) return false;
       if (areas.length && !areas.includes(h.location.area)) return false;
       if (category && !hallMatchesCategory(h, category)) return false;

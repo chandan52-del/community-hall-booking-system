@@ -148,8 +148,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshData = useCallback(async () => {
     setIsLoading(true);
     try {
-      // 1. Fetch Halls
-      const hallsRes = await hallsApi.getAll();
+      // 1. Fetch Halls (include both active and pending-verification halls for directory & admin)
+      const hallsRes = await hallsApi.getAll({ isActive: 'all' });
       if (hallsRes.data && Array.isArray(hallsRes.data) && hallsRes.data.length > 0) {
         const mappedHalls = hallsRes.data.map(mapBackendHall);
         setState((s) => ({ ...s, halls: mappedHalls }));

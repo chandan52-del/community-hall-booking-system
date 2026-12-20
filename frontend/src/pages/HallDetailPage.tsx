@@ -99,10 +99,17 @@ export const HallDetailPage: React.FC = () => {
                 <MapPin className="w-3.5 h-3.5 text-moss" />
                 <span>{hall.location.area}, Bengaluru</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gold/15 text-gold-dark border border-gold/30">
-                <Sparkles className="w-3.5 h-3.5 text-gold-dark" />
-                <span>Verified Demonstration Venue</span>
-              </span>
+              {hall.isActive ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gold/15 text-gold-dark border border-gold/30">
+                  <Sparkles className="w-3.5 h-3.5 text-gold-dark" />
+                  <span>Available for booking</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">
+                  <AlertCircle className="w-3.5 h-3.5 text-amber-800" />
+                  <span>Pending Verification</span>
+                </span>
+              )}
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif text-ink tracking-tight">
               {hall.name}
@@ -132,7 +139,13 @@ export const HallDetailPage: React.FC = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-transparent pointer-events-none" />
             <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-ivory/95 text-xs font-medium text-forest backdrop-blur-sm shadow-sm">
               <Building2 className="w-3.5 h-3.5 text-moss" />
-              <span>Architectural Photography (Representative)</span>
+              <span>
+                {currentImage.startsWith('/images/halls/')
+                  ? 'Illustrative image — actual venue photograph unavailable.'
+                  : hall.isActive
+                  ? 'Architectural Photography (Representative)'
+                  : 'Official Venue Photograph'}
+              </span>
             </span>
           </div>
 

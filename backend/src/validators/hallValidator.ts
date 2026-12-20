@@ -9,7 +9,14 @@ export const hallQuerySchema = z.object({
   minCapacity: z.string().optional().transform((val) => (val ? parseInt(val, 10) : undefined)),
   maxPrice: z.string().optional().transform((val) => (val ? parseFloat(val) : undefined)),
   amenities: z.string().optional(), // comma-separated amenity IDs
-  isActive: z.string().optional().transform((val) => (val === 'false' ? false : true)),
+  isActive: z
+    .enum(['true', 'false', 'all'])
+    .optional()
+    .transform((val) => {
+      if (val === 'all') return undefined;
+      if (val === 'false') return false;
+      return true;
+    }),
   sortBy: z.enum(['recommended', 'price_asc', 'price_desc', 'capacity_desc']).optional().default('recommended'),
 });
 

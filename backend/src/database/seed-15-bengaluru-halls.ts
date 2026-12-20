@@ -47,8 +47,8 @@ export const NEW_BENGALURU_HALLS: NewHallSeed[] = [
     area: 'Srinagar',
     pincode: '560050',
     description: 'Public BBMP Samudaya Bhavana located near Kalidasa Circle in Srinagar, Bengaluru. Capacity, amenities, and tariff are pending administrator verification.',
-    notes: 'Unverified capacity and tariff — pending administrator verification. Photo pending authorized source.',
-    images: [],
+    notes: 'Unverified capacity and tariff — pending administrator verification. Illustrative image — actual venue photograph unavailable.',
+    images: [{ url: '/images/halls/bbmp-srinagar.webp', isPrimary: true, order: 0 }],
   },
   {
     id: 'dr-br-ambedkar-samudaya-bhavan-sagayapuram',
@@ -58,8 +58,8 @@ export const NEW_BENGALURU_HALLS: NewHallSeed[] = [
     area: 'Sagayapuram',
     pincode: '560084',
     description: 'Public community hall serving Sagayapuram in East Bengaluru. Exact street address, capacity, pricing, and authorization are pending administrator verification.',
-    notes: 'Unverified address, capacity, and tariff — pending administrator verification. Photo pending authorized source.',
-    images: [],
+    notes: 'Unverified address, capacity, and tariff — pending administrator verification. Illustrative image — actual venue photograph unavailable.',
+    images: [{ url: '/images/halls/ambedkar-sagayapuram.webp', isPrimary: true, order: 0 }],
   },
   {
     id: 'gowthampura-community-hall',
@@ -69,8 +69,8 @@ export const NEW_BENGALURU_HALLS: NewHallSeed[] = [
     area: 'Jogupalya',
     pincode: '560008',
     description: 'Community hall located on Artillery Road in Gowthamapuram, Jogupalya, Bengaluru. Capacity, amenities, and tariff are pending administrator verification.',
-    notes: 'Unverified capacity and tariff — pending administrator verification. Photo pending authorized source.',
-    images: [],
+    notes: 'Unverified capacity and tariff — pending administrator verification. Illustrative image — actual venue photograph unavailable.',
+    images: [{ url: '/images/halls/gowthampura-hall.webp', isPrimary: true, order: 0 }],
   },
   {
     id: 'bbmp-community-hall-padmanabhanagara',
@@ -80,8 +80,8 @@ export const NEW_BENGALURU_HALLS: NewHallSeed[] = [
     area: 'Padmanabhanagara',
     pincode: '560070',
     description: 'BBMP public community hall in Padmanabhanagara, South Bengaluru. Exact street number, capacity, and tariff are pending administrator verification.',
-    notes: 'Unverified capacity and tariff — pending administrator verification. Photo pending authorized source.',
-    images: [],
+    notes: 'Unverified capacity and tariff — pending administrator verification. Illustrative image — actual venue photograph unavailable.',
+    images: [{ url: '/images/halls/bbmp-padmanabhanagara.webp', isPrimary: true, order: 0 }],
   },
   {
     id: 'community-hall-and-library-rajajinagar',
@@ -91,8 +91,8 @@ export const NEW_BENGALURU_HALLS: NewHallSeed[] = [
     area: 'Rajajinagar',
     pincode: '560010',
     description: 'Public community facility and City Central Library branch in 5th Block, Rajajinagar, Bengaluru. Hall booking availability, capacity, and tariff are pending administrator verification.',
-    notes: 'Unverified capacity and tariff — pending administrator verification. Photo pending authorized source.',
-    images: [],
+    notes: 'Unverified capacity and tariff — pending administrator verification. Illustrative image — actual venue photograph unavailable.',
+    images: [{ url: '/images/halls/rajajinagar-hall.webp', isPrimary: true, order: 0 }],
   },
   {
     id: 'field-marshal-cariappa-convention-centre',
@@ -154,8 +154,8 @@ export const NEW_BENGALURU_HALLS: NewHallSeed[] = [
     area: 'Whitefield',
     pincode: '560066',
     description: 'Convention centre located near Vydehi Circle in EPIP Zone, Whitefield, Bengaluru. Capacity, amenities, and tariff are pending administrator verification.',
-    notes: 'Unverified capacity and tariff — pending administrator verification. Official site SSL mismatch; photo pending.',
-    images: [],
+    notes: 'Unverified capacity and tariff — pending administrator verification. Illustrative image — actual venue photograph unavailable.',
+    images: [{ url: '/images/halls/whitefield-cc.webp', isPrimary: true, order: 0 }],
   },
   {
     id: 'lotus-convention-centre',
@@ -165,8 +165,8 @@ export const NEW_BENGALURU_HALLS: NewHallSeed[] = [
     area: 'Ramamurthy Nagar',
     pincode: '560016',
     description: 'Convention centre on T.C. Palya Main Road, Ramamurthy Nagar Extension, Bengaluru. Capacity, amenities, and tariff are pending administrator verification.',
-    notes: 'Unverified capacity and tariff — pending administrator verification. Official site SSL expired; photo pending.',
-    images: [],
+    notes: 'Unverified capacity and tariff — pending administrator verification. Illustrative image — actual venue photograph unavailable.',
+    images: [{ url: '/images/halls/lotus-cc.webp', isPrimary: true, order: 0 }],
   },
   {
     id: 'kingdom-convention-centre',
@@ -176,8 +176,8 @@ export const NEW_BENGALURU_HALLS: NewHallSeed[] = [
     area: 'Thanisandra',
     pincode: '560077',
     description: 'Convention centre located on Thanisandra Main Road near Elements Mall, Bengaluru. Capacity, amenities, and tariff are pending administrator verification.',
-    notes: 'Unverified capacity and tariff — pending administrator verification. Photo pending authorized source.',
-    images: [],
+    notes: 'Unverified capacity and tariff — pending administrator verification. Illustrative image — actual venue photograph unavailable.',
+    images: [{ url: '/images/halls/kingdom-cc.webp', isPrimary: true, order: 0 }],
   },
   {
     id: 'shubh-convention',
@@ -213,8 +213,8 @@ export const NEW_BENGALURU_HALLS: NewHallSeed[] = [
     area: 'Sivanchetti Gardens',
     pincode: '560042',
     description: 'Hajee Saleh Mohammed Ahmed Sait Cutchi Memon Jamath Khana on Kamaraj Road, Sivanchetti Gardens, Bengaluru. Capacity, amenities, and tariff are pending administrator verification.',
-    notes: 'Unverified capacity and tariff — pending administrator verification. Photo pending authorized source.',
-    images: [],
+    notes: 'Unverified capacity and tariff — pending administrator verification. Illustrative image — actual venue photograph unavailable.',
+    images: [{ url: '/images/halls/cutchi-memon.webp', isPrimary: true, order: 0 }],
   },
 ];
 
